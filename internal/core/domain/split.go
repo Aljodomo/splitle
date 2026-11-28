@@ -11,9 +11,10 @@ import (
 type SplitType string
 
 const (
-	SplitEqual  SplitType = "EQUAL"
-	SplitExact  SplitType = "EXACT"
-	SplitShares SplitType = "SHARES"
+	SplitEqual      SplitType = "EQUAL"
+	SplitExact      SplitType = "EXACT"
+	SplitShares     SplitType = "SHARES"
+	SplitPercentage SplitType = "PERCENTAGE"
 )
 
 // CalculateSplit computes the per-user PaidAmount and OwedAmount entries using exact decimal arithmetic.
