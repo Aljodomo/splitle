@@ -20,7 +20,8 @@ type RecordExpenseParams struct {
 	SplitType          domain.SplitType
 	EqualParticipants  []string
 	ExactBorrowers     []domain.Borrower
-	SharesBorrowers    []domain.Borrower
+	SharesBorrowers     []domain.Borrower
+	PercentageBorrowers []domain.Borrower
 }
 
 // ExpenseService defines the business use cases for group expense management.

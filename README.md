@@ -9,7 +9,7 @@ A high-precision, multi-currency group expense sharing engine written in **Go** 
 
 - 💰 **High-Precision FX & Math**: Arbitrary-precision base-10 decimal arithmetic (`shopspring/decimal`) with locked transaction-time exchange rate snapshots.
 - ⚡ **Optimal Debt Simplification**: Bitmask Dynamic Programming algorithm ($O(2^N \cdot N)$) to minimize settlement transactions.
-- 📊 **Flexible Splitting**: Supports Equal, Exact, and Shares split modes with exact remainder allocation.
+- 📊 **Flexible Splitting**: Supports Equal, Exact, Shares, and Percentage split modes with exact remainder allocation.
 - 📈 **Group Analytics**: Comprehensive user balances, group summaries, and category spending analytics.
 - 🏗️ **Hexagonal Architecture**: Core domain completely decoupled from persistence (PostgreSQL / In-Memory) and interfaces.
 
