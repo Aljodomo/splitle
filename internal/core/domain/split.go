@@ -163,12 +163,7 @@ func CalculateSplit(
 		}
 
 		remainderUnits := totalUnits - allocatedUnits
-		oneUnit := decimal.New(1, -precision)
-		for i := 0; i < int(remainderUnits); i++ {
-			idx := i % len(sortedBorrowers)
-			uid := sortedBorrowers[idx].UserID
-			owedMap[uid] = owedMap[uid].Add(oneUnit)
-		}
+		distributeRemainderUnits(owedMap, sortedBorrowers, remainderUnits, precision)
 
 	default:
 		return nil, ErrInvalidSplit
@@ -204,4 +199,14 @@ func CalculateSplit(
 	}
 
 	return entries, nil
+}
+
+// distributeRemainderUnits distributes leftover smallest-unit fractions round-robin across sorted borrowers.
+func distributeRemainderUnits(owedMap map[string]decimal.Decimal, sortedBorrowers []Borrower, remainderUnits int64, precision int32) {
+	oneUnit := decimal.New(1, -precision)
+	for i := 0; i < int(remainderUnits); i++ {
+		idx := i % len(sortedBorrowers)
+		uid := sortedBorrowers[idx].UserID
+		owedMap[uid] = owedMap[uid].Add(oneUnit)
+	}
 }
