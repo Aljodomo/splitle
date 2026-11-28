@@ -25,6 +25,7 @@ func CalculateSplit(
 	equalParticipants []string,
 	exactBorrowers []Borrower,
 	sharesBorrowers []Borrower,
+	percentageBorrowers []Borrower,
 ) ([]Entry, error) {
 	if len(payers) == 0 {
 		return nil, ErrNoPayers
@@ -159,6 +160,55 @@ func CalculateSplit(
 		var allocatedUnits int64
 		for _, b := range sortedBorrowers {
 			shareUnits := (totalUnits * int64(b.Shares)) / totalShares
+			owedMap[b.UserID] = decimal.New(shareUnits, -precision)
+			allocatedUnits += shareUnits
+		}
+
+		remainderUnits := totalUnits - allocatedUnits
+		oneUnit := decimal.New(1, -precision)
+		for i := 0; i < int(remainderUnits); i++ {
+			idx := i % len(sortedBorrowers)
+			uid := sortedBorrowers[idx].UserID
+			owedMap[uid] = owedMap[uid].Add(oneUnit)
+		}
+
+	case SplitPercentage:
+		if len(percentageBorrowers) == 0 {
+			return nil, ErrNoBorrowers
+		}
+
+		hundred := decimal.NewFromInt(100)
+		totalPct := decimal.Zero
+		for _, b := range percentageBorrowers {
+			uid := strings.TrimSpace(b.UserID)
+			if uid == "" {
+				return nil, ErrEmptyCreatedBy
+			}
+			if !b.Percentage.IsPositive() {
+				return nil, ErrInvalidSplit
+			}
+			if _, exists := owedMap[uid]; exists {
+				return nil, ErrDuplicateUserInEntries
+			}
+			owedMap[uid] = decimal.Zero
+			totalPct = totalPct.Add(b.Percentage)
+		}
+
+		if !totalPct.Equal(hundred) {
+			return nil, ErrUnbalancedTransaction
+		}
+
+		sortedBorrowers := make([]Borrower, len(percentageBorrowers))
+		copy(sortedBorrowers, percentageBorrowers)
+		sort.Slice(sortedBorrowers, func(i, j int) bool {
+			return sortedBorrowers[i].UserID < sortedBorrowers[j].UserID
+		})
+
+		totalUnits := totalPaid.Mul(unitMultiplier).IntPart()
+		totalUnitsDec := decimal.NewFromInt(totalUnits)
+		var allocatedUnits int64
+		for _, b := range sortedBorrowers {
+			shareUnits := totalUnitsDec.Mul(b.Percentage).Div(hundred).IntPart()
 			owedMap[b.UserID] = decimal.New(shareUnits, -precision)
 			allocatedUnits += shareUnits
 		}

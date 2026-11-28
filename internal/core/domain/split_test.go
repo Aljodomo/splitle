@@ -17,7 +17,7 @@ func TestCalculateSplit_Equal(t *testing.T) {
 		payers := []Payer{{UserID: "alice", Amount: d(9.00)}}
 		participants := []string{"alice", "bob", "charlie"}
 
-		entries, err := CalculateSplit(payers, SplitEqual, participants, nil, nil)
+		entries, err := CalculateSplit(payers, SplitEqual, participants, nil, nil, nil)
 		require.NoError(t, err)
 		assert.Len(t, entries, 3)
 
@@ -44,7 +44,7 @@ func TestCalculateSplit_Equal(t *testing.T) {
 		payers := []Payer{{UserID: "alice", Amount: d(10.00)}}
 		participants := []string{"charlie", "bob", "alice"}
 
-		entries, err := CalculateSplit(payers, SplitEqual, participants, nil, nil)
+		entries, err := CalculateSplit(payers, SplitEqual, participants, nil, nil, nil)
 		require.NoError(t, err)
 
 		entryMap := make(map[string]Entry)
@@ -69,7 +69,7 @@ func TestCalculateSplit_Equal(t *testing.T) {
 		}
 		participants := []string{"alice", "bob", "charlie"}
 
-		entries, err := CalculateSplit(payers, SplitEqual, participants, nil, nil)
+		entries, err := CalculateSplit(payers, SplitEqual, participants, nil, nil, nil)
 		require.NoError(t, err)
 
 		entryMap := make(map[string]Entry)
@@ -96,7 +96,7 @@ func TestCalculateSplit_Exact(t *testing.T) {
 			{UserID: "charlie", Amount: d(4.00)},
 		}
 
-		entries, err := CalculateSplit(payers, SplitExact, nil, exactBorrowers, nil)
+		entries, err := CalculateSplit(payers, SplitExact, nil, exactBorrowers, nil, nil)
 		require.NoError(t, err)
 
 		entryMap := make(map[string]Entry)
@@ -117,7 +117,7 @@ func TestCalculateSplit_Exact(t *testing.T) {
 			{UserID: "charlie", Amount: d(4.00)},
 		}
 
-		_, err := CalculateSplit(payers, SplitExact, nil, exactBorrowers, nil)
+		_, err := CalculateSplit(payers, SplitExact, nil, exactBorrowers, nil, nil)
 		assert.ErrorIs(t, err, ErrUnbalancedTransaction)
 	})
 }
@@ -131,7 +131,7 @@ func TestCalculateSplit_Shares(t *testing.T) {
 			{UserID: "bob", Shares: 3},
 		}
 
-		entries, err := CalculateSplit(payers, SplitShares, nil, nil, sharesBorrowers)
+		entries, err := CalculateSplit(payers, SplitShares, nil, nil, sharesBorrowers, nil)
 		require.NoError(t, err)
 
 		entryMap := make(map[string]Entry)
