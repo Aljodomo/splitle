@@ -39,9 +39,10 @@ type Payer struct {
 
 // Borrower represents a participant who owes a portion of the transaction.
 type Borrower struct {
-	UserID string
-	Amount decimal.Decimal // Used for exact amount splits
-	Shares int             // Used for share-based splits
+	UserID     string
+	Amount     decimal.Decimal // Used for exact amount splits
+	Shares     int             // Used for share-based splits
+	Percentage decimal.Decimal // Used for percentage-based splits (0-100)
 }
 
 // TotalPaid returns the sum of all paid amounts across entries.
