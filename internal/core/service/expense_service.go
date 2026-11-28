@@ -75,6 +75,7 @@ func (s *expenseService) RecordExpense(ctx context.Context, params ports.RecordE
 		params.EqualParticipants,
 		params.ExactBorrowers,
 		params.SharesBorrowers,
+		params.PercentageBorrowers,
 	)
 	if err != nil {
 		return nil, err
