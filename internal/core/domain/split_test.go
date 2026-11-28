@@ -143,3 +143,67 @@ func TestCalculateSplit_Shares(t *testing.T) {
 		assert.True(t, d(7.50).Equal(entryMap["bob"].OwedAmount))
 	})
 }
+
+func TestCalculateSplit_Percentage(t *testing.T) {
+	t.Run("valid percentage split", func(t *testing.T) {
+		// Total 100.00: Alice 25%, Bob 75% -> Alice 25.00, Bob 75.00
+		payers := []Payer{{UserID: "charlie", Amount: d(100.00)}}
+		pctBorrowers := []Borrower{
+			{UserID: "alice", Percentage: d(25)},
+			{UserID: "bob", Percentage: d(75)},
+		}
+
+		entries, err := CalculateSplit(payers, SplitPercentage, nil, nil, nil, pctBorrowers)
+		require.NoError(t, err)
+
+		entryMap := make(map[string]Entry)
+		for _, e := range entries {
+			entryMap[e.UserID] = e
+		}
+
+		assert.True(t, d(25.00).Equal(entryMap["alice"].OwedAmount))
+		assert.True(t, d(75.00).Equal(entryMap["bob"].OwedAmount))
+	})
+
+	t.Run("percentage split with remainder distribution", func(t *testing.T) {
+		// Total 10.00: Alice 33.33%, Bob 33.33%, Charlie 33.34%
+		// 1000 * 33.33 / 100 = 333 (3.33), 1000 * 33.34 / 100 = 333 (3.33), remainder 1 cent -> alice gets 3.34
+		payers := []Payer{{UserID: "alice", Amount: d(10.00)}}
+		pctBorrowers := []Borrower{
+			{UserID: "alice", Percentage: d(33.33)},
+			{UserID: "bob", Percentage: d(33.33)},
+			{UserID: "charlie", Percentage: d(33.34)},
+		}
+
+		entries, err := CalculateSplit(payers, SplitPercentage, nil, nil, nil, pctBorrowers)
+		require.NoError(t, err)
+
+		var totalOwed decimal.Decimal
+		for _, e := range entries {
+			totalOwed = totalOwed.Add(e.OwedAmount)
+		}
+		assert.True(t, d(10.00).Equal(totalOwed))
+	})
+
+	t.Run("percentages not summing to 100 returns error", func(t *testing.T) {
+		payers := []Payer{{UserID: "alice", Amount: d(50.00)}}
+		pctBorrowers := []Borrower{
+			{UserID: "alice", Percentage: d(40)},
+			{UserID: "bob", Percentage: d(50)},
+		}
+
+		_, err := CalculateSplit(payers, SplitPercentage, nil, nil, nil, pctBorrowers)
+		assert.ErrorIs(t, err, ErrUnbalancedTransaction)
+	})
+
+	t.Run("non-positive percentage returns error", func(t *testing.T) {
+		payers := []Payer{{UserID: "alice", Amount: d(50.00)}}
+		pctBorrowers := []Borrower{
+			{UserID: "alice", Percentage: d(100)},
+			{UserID: "bob", Percentage: d(0)},
+		}
+
+		_, err := CalculateSplit(payers, SplitPercentage, nil, nil, nil, pctBorrowers)
+		assert.ErrorIs(t, err, ErrInvalidSplit)
+	})
+}
